@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Happy Valentine's Day!</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Comic Sans MS', cursive, sans-serif;
+            background: #ffb6c1; /* Solid background to reduce lag */
+            color: #fff;
+            text-align: center;
+            overflow: hidden;
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .flowers {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: none; /* Hidden initially */
+        }
+
+        .flower {
+            position: absolute;
+            font-size: 2rem;
+            animation: fall 8s linear infinite; /* Slower animation for less CPU */
+            cursor: pointer; /* Make clickable for fun */
+            pointer-events: auto; /* Override to make clickable */
+        }
+
+        .flower:nth-child(odd) { color: #ff1493; }
+        .flower:nth-child(even) { color: #ffc0cb; }
+
+        /* Add performance optimizations */
+        .petal, .petal-piece {
+            will-change: transform, opacity; /* Hint to browser for hardware acceleration */
+            backface-visibility: hidden; /* Reduce repaints */
+            transform-style: preserve-3d; /* Enable 3D transforms for smoother animations */
+        }
+
+        @keyframes pulsatePetal {
+            0% { transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1); opacity: 1; }
+            20% { transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.1); opacity: 1; }
+            40% { transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.2); opacity: 1; }
+            60% { transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.3); opacity: 1; }
+            80% { transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.4); opacity: 1; }
+            100% { transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.6); opacity: 1; } /* Slowly build to larger scale for smooth pop transition */
+        }
+
+        @keyframes fall {
+            0% { transform: translateY(-100vh) rotate(0deg); }
+            100% { transform: translateY(100vh) rotate(360deg); }
+        }
+
+        .confetti {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            display: none; /* Hidden initially */
+        }
+
+        .confetto {
+            position: absolute;
+            font-size: 1rem;
+            animation: confettiFall 10s linear infinite; /* Slower, no spin */
+        }
+
+        .confetto:nth-child(odd) { color: #ffd700; }
+        .confetto:nth-child(even) { color: #ff6347; }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-100vh) rotate(0deg); }
+            100% { transform: translateY(100vh) rotate(720deg); }
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: translate(-50%, -50%) scale(1); }
+            50% { transform: translate(-50%, -50%) scale(1.1); }
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 2rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            z-index: 10;
+            display: none; /* Hidden initially */
+        }
+
+        .buttons {
+            display: flex;
+            gap: 2rem;
+            justify-content: center;
+            z-index: 10;
+        }
+
+        button {
+            font-size: 1.5rem;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: transform 0.2s;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            animation: wiggle 2s infinite; /* Add silly wiggle */
+        }
+
+        button:hover {
+            transform: scale(1.05); /* Reduced scale for performance */
+        }
+
+        @keyframes wiggle {
+            0%, 100% { transform: rotate(0deg); }
+            25% { transform: rotate(-3deg); }
+            75% { transform: rotate(3deg); }
+        }
+
+        #clickMe {
+            background: #32cd32;
+            color: white;
+        }
+
+        .firework-particle {
+            position: absolute;
+            width: 4px; /* Smaller particles */
+            height: 4px;
+            border-radius: 50%;
+            pointer-events: none;
+            animation: fireworkBurst 1s ease-out forwards; /* Shorter animation */
+        }
+
+        @keyframes fireworkBurst {
+            0% { transform: translate(0, 0) scale(1); opacity: 1; }
+            50% { transform: translate(var(--burstX), var(--burstY)) scale(1.5); opacity: 1; }
+            100% { transform: translate(var(--burstX), var(--burstY)) scale(0); opacity: 0; }
+        }
+
+        /* Update this in your <style> section */
+        .floating-heart {
+            position: fixed;
+            pointer-events: none; /* Prevents interaction, keeps it decorative */
+            z-index: 20; /* Above other elements but below potential popups */
+            animation: floatUp 4s ease-out forwards; /* Increased to 4s for longer, more visible float */
+        }
+        @keyframes floatUp {
+            0% { transform: translateY(0); opacity: 1; } /* Start at bottom (no translateY needed since top is set to bottom) */
+            100% { transform: translateY(-800px); opacity: 0; } /* Float up 800px (adjust for screen height) and fade */
+        }
+
+        /* Add this to your <style> section */
+        .love-message {
+            position: fixed;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            color: #de82b3;
+            text-shadow: 0 0 10px #b54d81;
+            z-index: 25; /* Above hearts and other elements */
+            animation: glow 2s infinite alternate; /* Glowing effect */
+        }
+        @keyframes glow {
+            0% { text-shadow: 0 0 10px #ff69b4; }
+            100% { text-shadow: 0 0 20px #ff1493; }
+        }
+
+        /* Add this to your <style> section */
+        .sparkle {
+            position: fixed;
+            font-size: 1.5rem; /* Size of sparkles */
+            pointer-events: none; /* Prevents interaction */
+            z-index: 10; /* Below hearts and messages */
+            animation: twinkle 2s ease-in-out infinite; /* Twinkling animation */
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); } /* Fade in/out and scale */
+            50% { opacity: 1; transform: scale(1); } /* Peak brightness and size */
+        }
+
+        /* Add this to your <style> section */
+        .heart-confetti {
+            position: fixed;
+            top: -50px; /* Start above the screen */
+            font-size: 1rem; /* Size of hearts */
+            pointer-events: none; /* Prevents interaction */
+            z-index: 15; /* Above sparkles but below messages */
+            animation: fallHearts 5s linear forwards; /* Falling animation */
+        }
+        @keyframes fallHearts {
+            0% { transform: translateY(0) rotate(0deg); } /* Start at top */
+            100% { transform: translateY(100vh) rotate(360deg); } /* Fall to bottom with spin */
+        }
+
+        /* Silly popup */
+        .silly-popup {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(255, 255, 255, 0.9);
+            color: #ff1493;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            z-index: 1060;
+            display: none;
+            animation: popIn 0.5s;
+        }
+
+        @keyframes scatterHeart {
+            0% { transform: translate(0, 0) scale(1) rotate(0deg); opacity: 1; }
+            50% { transform: translate(var(--heartBurstX), var(--heartBurstY)) scale(1.2) rotate(180deg); opacity: 0.8; }
+            100% { transform: translate(var(--heartBurstX), var(--heartBurstY)) scale(0.5) rotate(360deg); opacity: 0; }
+        }
+
+
+        @keyframes popIn {
+            from { scale: 0; opacity: 0; }
+            to { scale: 1; opacity: 1; }
+        }
+
+        .envelope {
+            position: fixed;
+            top: 50vh;  /* Use vh for viewport height instead of % to better handle mobile changes */
+            left: 50vw; /* Use vw for viewport width for consistency */
+            transform: translate(-50%, -50%);
+            width: 300px;
+            height: 200px;
+            background: linear-gradient(45deg, #ff69b4, #ffb6c1);
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            z-index: 15;
+            display: none;
+            animation: envelopeOpen 2s ease-in-out forwards;
+            will-change: transform; /* Hint for better performance and stability */
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 50%;
+            background: linear-gradient(45deg, #ff1493, #ff69b4);
+            clip-path: polygon(0 0, 100% 0, 50% 100%);
+            transform-origin: top center;
+            animation: flapOpen 2s ease-in-out forwards;
+        }
+
+        .envelope-content {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2rem;
+            color: #fff;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            opacity: 0;
+            animation: contentReveal 2s ease-in-out 1s forwards;
+        }
+
+        @keyframes envelopeOpen {
+            0% { transform: translate(-50%, -50%) scale(0.5); opacity: 0; }
+            50% { transform: translate(-50%, -50%) scale(1.1); opacity: 1; }
+            100% { transform: translate(-50%, -50%) scale(1); opacity: 1; }
+        }
+
+        @keyframes flapOpen {
+            0% { transform: rotateX(0deg); }
+            100% { transform: rotateX(-180deg); }
+        }
+
+        @keyframes contentReveal {
+            0% { opacity: 0; transform: translate(-50%, -50%) scale(0.5); }
+            100% { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+        }
+
+        .rose-assembly {
+            position: fixed;  /* Fixes it relative to the viewport, not the document flow */
+            top: 40%;        /* Positions the top edge at 50% of the viewport height */
+            left: 43%;       /* Positions the left edge at 50% of the viewport width */
+            transform: translate(-50%, -50%);  /* Shifts it back by 50% of its own width/height, centering it perfectly */
+            width: 1000px;    /* Fixed size of the container */
+            height: 1000px;
+            z-index: 20;     /* Ensures it appears above other elements */
+            display: none;   /* Hidden until JS shows it */
+        }
+
+        .petal {
+            position: absolute;
+            width: 120px; /* Bigger petals */
+            height: 150px;
+            background: linear-gradient(45deg, #ff1493, #ff69b4);
+            border-radius: 50% 0 50% 0;
+            clip-path: ellipse(50% 70% at 50% 30%);
+            animation: assemblePetal 3s ease-out forwards;
+            opacity: 0;
+            filter: drop-shadow(0 2px 5px rgba(0,0,0,0.3)); /* Depth */
+            transform-origin: center;
+        }
+
+        .petal-piece {
+            position: absolute;
+            width: 60px; /* Increased from 20px for bigger pieces */
+            height: 87px; /* Increased from 25px for bigger pieces */
+            background: linear-gradient(45deg, #ff1493, #ff69b4);
+            border-radius: 50% 0 50% 0;
+            clip-path: ellipse(50% 70% at 50% 30%);
+            animation: explodePiece 7s ease-out forwards;
+            opacity: 1;
+            filter: drop-shadow(0 1px 3px rgba(0,0,0,0.3));
+            transform-origin: center;
+        }
+
+        @keyframes popPetal {
+            0% { transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.5); opacity: 1; }
+            10% { transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.7); opacity: 1; } /* Quick pop scale */
+            20% { transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.8); opacity: 0.8; } /* Start subtle fade */
+            40% { transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.8); opacity: 0.7; }
+            60% { transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.8); opacity: 0.4; }
+            70% { transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.8); opacity: 0.3; }
+            80% { transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.8); opacity: 0.2; }
+            90% { transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.8); opacity: 0.2; }
+            95% { transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.8); opacity: 0.05; }
+            100% { transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.8); opacity: 0; } /* Subtle disappearance after pieces scatter */
+        }
+
+        @keyframes assemblePetal {
+    0% {
+        transform: translate(var(--startX), var(--startY)) rotate(var(--startRot)) scale(0.3);
+        opacity: 0;
+    }
+    15% {
+        opacity: 0.3;
+        transform: translate(var(--startX) * 0.8, var(--startY) * 0.8) rotate(var(--startRot)) scale(0.4);
+    }
+    30% {
+        opacity: 0.6;
+        transform: translate(var(--midX), var(--midY)) rotate(var(--midRot)) scale(0.7);
+    }
+    45% {
+        opacity: 0.8;
+        transform: translate(var(--midX) * 0.9, var(--midY) * 0.9) rotate(var(--midRot)) scale(0.9);
+    }
+    60% {
+        opacity: 0.9;
+        transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.05);
+    }
+    75% {
+        opacity: 1;
+        transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.02);
+    }
+    90% {
+        opacity: 1;
+        transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1.01);
+    }
+    100% {
+        transform: translate(var(--endX), var(--endY)) rotate(var(--endRot)) scale(1);
+        opacity: 1;
+    }
+}
+
+        @keyframes explodePiece {
+    0% { transform: translate(0, 0) rotate(0deg) scale(1); opacity: 1; }
+    1% { transform: translate(calc(var(--burstX) * 0.01), calc(var(--burstY) * 0.01)) rotate(calc(var(--burstRot) * 0.01)) scale(0.99); opacity: 0.99; }
+    2% { transform: translate(calc(var(--burstX) * 0.02), calc(var(--burstY) * 0.02)) rotate(calc(var(--burstRot) * 0.02)) scale(0.98); opacity: 0.98; }
+    3% { transform: translate(calc(var(--burstX) * 0.03), calc(var(--burstY) * 0.03)) rotate(calc(var(--burstRot) * 0.03)) scale(0.97); opacity: 0.97; }
+    4% { transform: translate(calc(var(--burstX) * 0.04), calc(var(--burstY) * 0.04)) rotate(calc(var(--burstRot) * 0.04)) scale(0.96); opacity: 0.96; }
+    5% { transform: translate(calc(var(--burstX) * 0.05), calc(var(--burstY) * 0.05)) rotate(calc(var(--burstRot) * 0.05)) scale(0.95); opacity: 0.95; }
+    6% { transform: translate(calc(var(--burstX) * 0.06), calc(var(--burstY) * 0.06)) rotate(calc(var(--burstRot) * 0.06)) scale(0.94); opacity: 0.94; }
+    7% { transform: translate(calc(var(--burstX) * 0.07), calc(var(--burstY) * 0.07)) rotate(calc(var(--burstRot) * 0.07)) scale(0.93); opacity: 0.93; }
+    8% { transform: translate(calc(var(--burstX) * 0.08), calc(var(--burstY) * 0.08)) rotate(calc(var(--burstRot) * 0.08)) scale(0.92); opacity: 0.92; }
+    9% { transform: translate(calc(var(--burstX) * 0.09), calc(var(--burstY) * 0.09)) rotate(calc(var(--burstRot) * 0.09)) scale(0.91); opacity: 0.91; }
+    10% { transform: translate(calc(var(--burstX) * 0.1), calc(var(--burstY) * 0.1)) rotate(calc(var(--burstRot) * 0.1)) scale(0.9); opacity: 0.9; }
+    11% { transform: translate(calc(var(--burstX) * 0.11), calc(var(--burstY) * 0.11)) rotate(calc(var(--burstRot) * 0.11)) scale(0.89); opacity: 0.89; }
+    12% { transform: translate(calc(var(--burstX) * 0.12), calc(var(--burstY) * 0.12)) rotate(calc(var(--burstRot) * 0.12)) scale(0.88); opacity: 0.88; }
+    13% { transform: translate(calc(var(--burstX) * 0.13), calc(var(--burstY) * 0.13)) rotate(calc(var(--burstRot) * 0.13)) scale(0.87); opacity: 0.87; }
+    14% { transform: translate(calc(var(--burstX) * 0.14), calc(var(--burstY) * 0.14)) rotate(calc(var(--burstRot) * 0.14)) scale(0.86); opacity: 0.86; }
+    15% { transform: translate(calc(var(--burstX) * 0.15), calc(var(--burstY) * 0.15)) rotate(calc(var(--burstRot) * 0.15)) scale(0.85); opacity: 0.85; }
+    16% { transform: translate(calc(var(--burstX) * 0.16), calc(var(--burstY) * 0.16)) rotate(calc(var(--burstRot) * 0.16)) scale(0.84); opacity: 0.84; }
+    17% { transform: translate(calc(var(--burstX) * 0.17), calc(var(--burstY) * 0.17)) rotate(calc(var(--burstRot) * 0.17)) scale(0.83); opacity: 0.83; }
+    18% { transform: translate(calc(var(--burstX) * 0.18), calc(var(--burstY) * 0.18)) rotate(calc(var(--burstRot) * 0.18)) scale(0.82); opacity: 0.82; }
+    19% { transform: translate(calc(var(--burstX) * 0.19), calc(var(--burstY) * 0.19)) rotate(calc(var(--burstRot) * 0.19)) scale(0.81); opacity: 0.81; }
+    20% { transform: translate(calc(var(--burstX) * 0.2), calc(var(--burstY) * 0.2)) rotate(calc(var(--burstRot) * 0.2)) scale(0.8); opacity: 0.8; }
+    21% { transform: translate(calc(var(--burstX) * 0.21), calc(var(--burstY) * 0.21)) rotate(calc(var(--burstRot) * 0.21)) scale(0.79); opacity: 0.79; }
+    22% { transform: translate(calc(var(--burstX) * 0.22), calc(var(--burstY) * 0.22)) rotate(calc(var(--burstRot) * 0.22)) scale(0.78); opacity: 0.78; }
+    23% { transform: translate(calc(var(--burstX) * 0.23), calc(var(--burstY) * 0.23)) rotate(calc(var(--burstRot) * 0.23)) scale(0.77); opacity: 0.77; }
+    24% { transform: translate(calc(var(--burstX) * 0.24), calc(var(--burstY) * 0.24)) rotate(calc(var(--burstRot) * 0.24)) scale(0.76); opacity: 0.76; }
+    25% { transform: translate(calc(var(--burstX) * 0.25), calc(var(--burstY) * 0.25)) rotate(calc(var(--burstRot) * 0.25)) scale(0.75); opacity: 0.75; }
+    26% { transform: translate(calc(var(--burstX) * 0.26), calc(var(--burstY) * 0.26)) rotate(calc(var(--burstRot) * 0.26)) scale(0.74); opacity: 0.74; }
+    27% { transform: translate(calc(var(--burstX) * 0.27), calc(var(--burstY) * 0.27)) rotate(calc(var(--burstRot) * 0.27)) scale(0.73); opacity: 0.73; }
+    28% { transform: translate(calc(var(--burstX) * 0.28), calc(var(--burstY) * 0.28)) rotate(calc(var(--burstRot) * 0.28)) scale(0.72); opacity: 0.72; }
+    29% { transform: translate(calc(var(--burstX) * 0.29), calc(var(--burstY) * 0.29)) rotate(calc(var(--burstRot) * 0.29)) scale(0.71); opacity: 0.71; }
+    30% { transform: translate(calc(var(--burstX) * 0.3), calc(var(--burstY) * 0.3)) rotate(calc(var(--burstRot) * 0.3)) scale(0.7); opacity: 0.7; }
+    31% { transform: translate(calc(var(--burstX) * 0.31), calc(var(--burstY) * 0.31)) rotate(calc(var(--burstRot) * 0.31)) scale(0.69); opacity: 0.69; }
+    32% { transform: translate(calc(var(--burstX) * 0.32), calc(var(--burstY) * 0.32)) rotate(calc(var(--burstRot) * 0.32)) scale(0.68); opacity: 0.68; }
+    33% { transform: translate(calc(var(--burstX) * 0.33), calc(var(--burstY) * 0.33)) rotate(calc(var(--burstRot) * 0.33)) scale(0.67); opacity: 0.67; }
+    34% { transform: translate(calc(var(--burstX) * 0.34), calc(var(--burstY) * 0.34)) rotate(calc(var(--burstRot) * 0.34)) scale(0.66); opacity: 0.66; }
+    35% { transform: translate(calc(var(--burstX) * 0.35), calc(var(--burstY) * 0.35)) rotate(calc(var(--burstRot) * 0.35)) scale(0.65); opacity: 0.65; }
+    36% { transform: translate(calc(var(--burstX) * 0.36), calc(var(--burstY) * 0.36)) rotate(calc(var(--burstRot) * 0.36)) scale(0.64); opacity: 0.64; }
+    37% { transform: translate(calc(var(--burstX) * 0.37), calc(var(--burstY) * 0.37)) rotate(calc(var(--burstRot) * 0.37)) scale(0.63); opacity: 0.63; }
+    38% { transform: translate(calc(var(--burstX) * 0.38), calc(var(--burstY) * 0.38)) rotate(calc(var(--burstRot) * 0.38)) scale(0.62); opacity: 0.62; }
+    39% { transform: translate(calc(var(--burstX) * 0.39), calc(var(--burstY) * 0.39)) rotate(calc(var(--burstRot) * 0.39)) scale(0.61); opacity: 0.61; }
+    40% { transform: translate(calc(var(--burstX) * 0.4), calc(var(--burstY) * 0.4)) rotate(calc(var(--burstRot) * 0.4)) scale(0.6); opacity: 0.6; }
+    41% { transform: translate(calc(var(--burstX) * 0.41), calc(var(--burstY) * 0.41)) rotate(calc(var(--burstRot) * 0.41)) scale(0.59); opacity: 0.59; }
+    42% { transform: translate(calc(var(--burstX) * 0.42), calc(var(--burstY) * 0.42)) rotate(calc(var(--burstRot) * 0.42)) scale(0.58); opacity: 0.58; }
+    43% { transform: translate(calc(var(--burstX) * 0.43), calc(var(--burstY) * 0.43)) rotate(calc(var(--burstRot) * 0.43)) scale(0.57); opacity: 0.57; }
+    44% { transform: translate(calc(var(--burstX) * 0.44), calc(var(--burstY) * 0.44)) rotate(calc(var(--burstRot) * 0.44)) scale(0.56); opacity: 0.56; }
+    45% { transform: translate(calc(var(--burstX) * 0.45), calc(var(--burstY) * 0.45)) rotate(calc(var(--burstRot) * 0.45)) scale(0.55); opacity: 0.55; }
+    46% { transform: translate(calc(var(--burstX) * 0.46), calc(var(--burstY) * 0.46)) rotate(calc(var(--burstRot) * 0.46)) scale(0.54); opacity: 0.54; }
+    47% { transform: translate(calc(var(--burstX) * 0.47), calc(var(--burstY) * 0.47)) rotate(calc(var(--burstRot) * 0.47)) scale(0.53); opacity: 0.53; }
+    48% { transform: translate(calc(var(--burstX) * 0.48), calc(var(--burstY) * 0.48)) rotate(calc(var(--burstRot) * 0.48)) scale(0.52); opacity: 0.52; }
+    49% { transform: translate(calc(var(--burstX) * 0.49), calc(var(--burstY) * 0.49)) rotate(calc(var(--burstRot) * 0.49)) scale(0.51); opacity: 0.51; }
+    50% { transform: translate(calc(var(--burstX) * 0.5), calc(var(--burstY) * 0.5)) rotate(calc(var(--burstRot) * 0.5)) scale(0.5); opacity: 0.5; }
+    51% { transform: translate(calc(var(--burstX) * 0.51), calc(var(--burstY) * 0.51)) rotate(calc(var(--burstRot) * 0.51)) scale(0.49); opacity: 0.49; }
+    52% { transform: translate(calc(var(--burstX) * 0.52), calc(var(--burstY) * 0.52)) rotate(calc(var(--burstRot) * 0.52)) scale(0.48); opacity: 0.48; }
+    53% { transform: translate(calc(var(--burstX) * 0.53), calc(var(--burstY) * 0.53)) rotate(calc(var(--burstRot) * 0.53)) scale(0.47); opacity: 0.47; }
+    54% { transform: translate(calc(var(--burstX) * 0.54), calc(var(--burstY) * 0.54)) rotate(calc(var(--burstRot) * 0.54)) scale(0.46); opacity: 0.46; }
+    55% { transform: translate(calc(var(--burstX) * 0.55), calc(var(--burstY) * 0.55)) rotate(calc(var(--burstRot) * 0.55)) scale(0.45); opacity: 0.45; }
+    56% { transform: translate(calc(var(--burstX) * 0.56), calc(var(--burstY) * 0.56)) rotate(calc(var(--burstRot) * 0.56)) scale(0.44); opacity: 0.44; }
+    57% { transform: translate(calc(var(--burstX) * 0.57), calc(var(--burstY) * 0.57)) rotate(calc(var(--burstRot) * 0.57)) scale(0.43); opacity: 0.43; }
+    58% { transform: translate(calc(var(--burstX) * 0.58), calc(var(--burstY) * 0.58)) rotate(calc(var(--burstRot) * 0.58)) scale(0.42); opacity: 0.42; }
+    59% { transform: translate(calc(var(--burstX) * 0.59), calc(var(--burstY) * 0.59)) rotate(calc(var(--burstRot) * 0.59)) scale(0.41); opacity: 0.41; }
+    60% { transform: translate(calc(var(--burstX) * 0.6), calc(var(--burstY) * 0.6)) rotate(calc(var(--burstRot) * 0.6)) scale(0.4); opacity: 0.4; }
+    61% { transform: translate(calc(var(--burstX) * 0.61), calc(var(--burstY) * 0.61)) rotate(calc(var(--burstRot) * 0.61)) scale(0.39); opacity: 0.39; }
+    62% { transform: translate(calc(var(--burstX) * 0.62), calc(var(--burstY) * 0.62)) rotate(calc(var(--burstRot) * 0.62)) scale(0.38); opacity: 0.38; }
+    63% { transform: translate(calc(var(--burstX) * 0.63), calc(var(--burstY) * 0.63)) rotate(calc(var(--burstRot) * 0.63)) scale(0.37); opacity: 0.37; }
+    64% { transform: translate(calc(var(--burstX) * 0.64), calc(var(--burstY) * 0.64)) rotate(calc(var(--burstRot) * 0.64)) scale(0.36); opacity: 0.36; }
+    65% { transform: translate(calc(var(--burstX) * 0.65), calc(var(--burstY) * 0.65)) rotate(calc(var(--burstRot) * 0.65)) scale(0.35); opacity: 0.35; }
+    66% { transform: translate(calc(var(--burstX) * 0.66), calc(var(--burstY) * 0.66)) rotate(calc(var(--burstRot) * 0.66)) scale(0.34); opacity: 0.34; }
+    67% { transform: translate(calc(var(--burstX) * 0.67), calc(var(--burstY) * 0.67)) rotate(calc(var(--burstRot) * 0.67)) scale(0.33); opacity: 0.33; }
+    68% { transform: translate(calc(var(--burstX) * 0.68), calc(var(--burstY) * 0.68)) rotate(calc(var(--burstRot) * 0.68)) scale(0.32); opacity: 0.32; }
+    69% { transform: translate(calc(var(--burstX) * 0.69), calc(var(--burstY) * 0.69)) rotate(calc(var(--burstRot) * 0.69)) scale(0.31); opacity: 0.31; }
+    70% { transform: translate(calc(var(--burstX) * 0.7), calc(var(--burstY) * 0.7)) rotate(calc(var(--burstRot) * 0.7)) scale(0.3); opacity: 0.3; }
+    71% { transform: translate(calc(var(--burstX) * 0.71), calc(var(--burstY) * 0.71)) rotate(calc(var(--burstRot) * 0.71)) scale(0.29); opacity: 0.29; }
+    72% { transform: translate(calc(var(--burstX) * 0.72), calc(var(--burstY) * 0.72)) rotate(calc(var(--burstRot) * 0.72)) scale(0.28); opacity: 0.28; }
+    73% { transform: translate(calc(var(--burstX) * 0.73), calc(var(--burstY) * 0.73)) rotate(calc(var(--burstRot) * 0.73)) scale(0.27); opacity: 0.27; }
+    74% { transform: translate(calc(var(--burstX) * 0.74), calc(var(--burstY) * 0.74)) rotate(calc(var(--burstRot) * 0.74)) scale(0.26); opacity: 0.26; }
+    75% { transform: translate(calc(var(--burstX) * 0.75), calc(var(--burstY) * 0.75)) rotate(calc(var(--burstRot) * 0.75)) scale(0.25); opacity: 0.25; }
+    76% { transform: translate(calc(var(--burstX) * 0.76), calc(var(--burstY) * 0.76)) rotate(calc(var(--burstRot) * 0.76)) scale(0.24); opacity: 0.24; }
+    77% { transform: translate(calc(var(--burstX) * 0.77), calc(var(--burstY) * 0.77)) rotate(calc(var(--burstRot) * 0.77)) scale(0.23); opacity: 0.23; }
+    78% { transform: translate(calc(var(--burstX) * 0.78), calc(var(--burstY) * 0.78)) rotate(calc(var(--burstRot) * 0.78)) scale(0.22); opacity: 0.22; }
+    79% { transform: translate(calc(var(--burstX) * 0.79), calc(var(--burstY) * 0.79)) rotate(calc(var(--burstRot) * 0.79)) scale(0.21); opacity: 0.21; }
+    80% { transform: translate(calc(var(--burstX) * 0.8), calc(var(--burstY) * 0.8)) rotate(calc(var(--burstRot) * 0.8)) scale(0.2); opacity: 0.2; }
+    81% { transform: translate(calc(var(--burstX) * 0.81), calc(var(--burstY) * 0.81)) rotate(calc(var(--burstRot) * 0.81)) scale(0.19); opacity: 0.19; }
+    82% { transform: translate(calc(var(--burstX) * 0.82), calc(var(--burstY) * 0.82)) rotate(calc(var(--burstRot) * 0.82)) scale(0.18); opacity: 0.18; }
+    83% { transform: translate(calc(var(--burstX) * 0.83), calc(var(--burstY) * 0.83)) rotate(calc(var(--burstRot) * 0.83)) scale(0.17); opacity: 0.17; }
+    84% { transform: translate(calc(var(--burstX) * 0.84), calc(var(--burstY) * 0.84)) rotate(calc(var(--burstRot) * 0.84)) scale(0.16); opacity: 0.16; }
+    85% { transform: translate(calc(var(--burstX) * 0.85), calc(var(--burstY) * 0.85)) rotate(calc(var(--burstRot) * 0.85)) scale(0.15); opacity: 0.15; }
+    86% { transform: translate(calc(var(--burstX) * 0.86), calc(var(--burstY) * 0.86)) rotate(calc(var(--burstRot) * 0.86)) scale(0.14); opacity: 0.14; }
+    87% { transform: translate(calc(var(--burstX) * 0.87), calc(var(--burstY) * 0.87)) rotate(calc(var(--burstRot) * 0.87)) scale(0.13); opacity: 0.13; }
+    88% { transform: translate(calc(var(--burstX) * 0.88), calc(var(--burstY) * 0.88)) rotate(calc(var(--burstRot) * 0.88)) scale(0.12); opacity: 0.12; }
+    89% { transform: translate(calc(var(--burstX) * 0.89), calc(var(--burstY) * 0.89)) rotate(calc(var(--burstRot) * 0.89)) scale(0.11); opacity: 0.11; }
+    90% { transform: translate(calc(var(--burstX) * 0.9), calc(var(--burstY) * 0.9)) rotate(calc(var(--burstRot) * 0.9)) scale(0.1); opacity: 0.1; }
+    91% { transform: translate(calc(var(--burstX) * 0.91), calc(var(--burstY) * 0.91)) rotate(calc(var(--burstRot) * 0.91)) scale(0.09); opacity: 0.09; }
+    92% { transform: translate(calc(var(--burstX) * 0.92), calc(var(--burstY) * 0.92)) rotate(calc(var(--burstRot) * 0.92)) scale(0.08); opacity: 0.08; }
+    93% { transform: translate(calc(var(--burstX) * 0.93), calc(var(--burstY) * 0.93)) rotate(calc(var(--burstRot) * 0.93)) scale(0.07); opacity: 0.07; }
+    94% { transform: translate(calc(var(--burstX) * 0.94), calc(var(--burstY) * 0.94)) rotate(calc(var(--burstRot) * 0.94)) scale(0.06); opacity: 0.06; }
+    95% { transform: translate(calc(var(--burstX) * 0.95), calc(var(--burstY) * 0.95)) rotate(calc(var(--burstRot) * 0.95)) scale(0.05); opacity: 0.05; }
+    96% { transform: translate(calc(var(--burstX) * 0.96), calc(var(--burstY) * 0.96)) rotate(calc(var(--burstRot) * 0.96)) scale(0.04); opacity: 0.04; }
+    97% { transform: translate(calc(var(--burstX) * 0.97), calc(var(--burstY) * 0.97)) rotate(calc(var(--burstRot) * 0.97)) scale(0.03); opacity: 0.03; }
+    98% { transform: translate(calc(var(--burstX) * 0.98), calc(var(--burstY) * 0.98)) rotate(calc(var(--burstRot) * 0.98)) scale(0.02); opacity: 0.02; }
+    99% { transform: translate(calc(var(--burstX) * 0.99), calc(var(--burstY) * 0.99)) rotate(calc(var(--burstRot) * 0.99)) scale(0.01); opacity: 0.01; }
+    100% { transform: translate(var(--burstX), var(--burstY)) rotate(var(--burstRot)) scale(0); opacity: 0; }
+        }
+    
+    /* Mobile responsiveness with Bootstrap overrides */
+        @media (max-width: 1024px) {
+            h1 { font-size: 2.5rem; }
+            button { font-size: 1.3rem; padding: 0.9rem 1.7rem; }
+            .buttons { flex-direction: column; gap: 1.2rem; }
+            .rose-assembly { width: 550px; height: 550px; }
+            .petal { width: 110px; height: 140px; }
+            .petal-piece { width: 30px; height: 35px; }
+            .flowers .flower, .confetti .confetto { font-size: 1.8rem; }
+            .envelope { width: 250px; height: 170px; }
+            .envelope-content { font-size: 1.8rem; }
+        }
+
+        @media (max-width: 768px) {
+            h1 { font-size: 2rem; }
+            button { font-size: 1.2rem; padding: 0.8rem 1.5rem; }
+            .buttons { flex-direction: column; gap: 1rem; }
+            .love-letter { max-width: 90%; font-size: 1.2rem; }
+            .toast-container { top: 10px; right: 10px; left: 10px; width: auto; }
+            .rose-assembly { width: 500px; height: 500px; }
+            .petal { width: 100px; height: 130px; }
+            .petal-piece { width: 50px; height: 55px; }
+            .flowers .flower, .confetti .confetto { font-size: 1.5rem; }
+            .envelope { width: 200px; height: 140px; }
+            .envelope-content { font-size: 1.5rem; }
+        }
+
+        @media (max-width: 480px) {
+            h1 { font-size: 1.5rem; }
+            button { font-size: 1rem; padding: 0.7rem 1.2rem; }
+            .love-letter { padding: 1rem; font-size: 1rem; }
+            .rose-assembly { width: 400px; height: 400px; }
+            .petal { width: 80px; height: 100px; }
+            .petal-piece { width: 25px; height: 28px; }
+            .toast { font-size: 0.9rem; }
+            .envelope { width: 150px; height: 100px; }
+            .envelope-content { font-size: 1.2rem; }
+        }
+    </style>
+    </head> <body> 
+        <!-- Silly Popup -->
+<div class="silly-popup" id="sillyPopup">
+    <p id="popupMessage">Silly surprise! 🎉</p>
+    <button class="btn btn-sm btn-secondary" onclick="hidePopup()">Close</button>
+</div>
+
+<!-- Envelope -->
+<div class="envelope" id="envelope">
+    <div class="envelope-flap"></div>
+    <div class="envelope-content">From Nath💌</div>
+</div>
+
+<!-- Rose Assembly -->
+<div class="rose-assembly" id="roseAssembly"></div>
+
+<div class="container-fluid d-flex flex-column justify-content-center align-items-center vh-100">
+    <div class="flowers">
+        <!-- Flowers with random positions for falling effect -->
+        <div class="flower" style="left: 10%; animation-delay: 0s;">🌸</div>
+        <div class="flower" style="left: 30%; animation-delay: 1s;">🌺</div>
+        <div class="flower" style="left: 50%; animation-delay: 2s;">🌼</div>
+        <div class="flower" style="left: 70%; animation-delay: 3s;">🌻</div>
+        <div class="flower" style="left: 90%; animation-delay: 4s;">🌷</div>
+    </div>
+    <div class="confetti">
+        <!-- Confetti with random positions -->
+        <div class="confetto" style="left: 15%; animation-delay: 0.2s;">🎊</div>
+        <div class="confetto" style="left: 35%; animation-delay: 1.2s;">🎉</div>
+        <div class="confetto" style="left: 55%; animation-delay: 2.2s;">✨</div>
+        <div class="confetto" style="left: 75%; animation-delay: 3.2s;">⭐</div>
+        <div class="confetto" style="left: 95%; animation-delay: 4.2s;">🌟</div>
+    </div>
+    <h1>HAPPY VALENTINES!💕</h1>
+    <div class="buttons d-flex flex-column flex-md-row gap-3 justify-content-center">
+                <button id="clickMe" class="btn">Click Me!</button>
+</div>
+</div> <!-- end of container-fluid -->
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const clickMeButton = document.getElementById('clickMe');
+    const sillyPopup = document.getElementById('sillyPopup');
+    const popupMessage = document.getElementById('popupMessage');
+    const envelope = document.getElementById('envelope');
+    const roseAssembly = document.getElementById('roseAssembly');
+
+function createFireworkBurst(x, y, numParticles = 300, colors = ['#ff1493', '#ff69b4', '#ffd700', '#ff6347', '#32cd32']) {
+    for (let i = 0; i < numParticles; i++) {
+        // Create regular firework particles
+        const particle = document.createElement('div');
+        particle.className = 'firework-particle';
+        particle.style.background = colors[Math.floor(Math.random() * colors.length)];
+        particle.style.left = `${x}px`;
+        particle.style.top = `${y}px`;
+        
+        const angle = Math.random() * 10 * Math.PI; // Wider spread for more wow
+        const distance = Math.random() * 150 + 100;
+        const burstX = Math.cos(angle) * distance;
+        const burstY = Math.sin(angle) * distance;
+        particle.style.setProperty('--burstX', `${burstX}px`);
+        particle.style.setProperty('--burstY', `${burstY}px`);
+        
+        // Add some randomness to size and opacity for variety
+        const size = Math.random() * 6 + 2; // 2-8px
+        particle.style.width = `${size}px`;
+        particle.style.height = `${size}px`;
+        particle.style.opacity = Math.random() * 0.5 + 0.5; // 0.5-1.0
+        
+        document.body.appendChild(particle);
+        setTimeout(() => particle.remove(), 3000);
+        
+        // Add scattering hearts for extra wow (1 heart per 10 particles)
+        if (i % 4 === 0) {
+            const heart = document.createElement('div');
+            heart.className = 'scattering-heart';
+            heart.textContent = '💖'; // Heart emoji for simplicity and charm
+            heart.style.position = 'fixed';
+            heart.style.left = `${x}px`;
+            heart.style.top = `${y}px`;
+            heart.style.fontSize = `${Math.random() * 2 + 1}rem`; // 1-3rem for variety
+            heart.style.pointerEvents = 'none';
+            heart.style.zIndex = '1000';
+
+            // Scatter hearts in a different pattern (e.g., more upward or random)
+            const heartAngle = Math.random() * 2 * Math.PI;
+            const heartDistance = Math.random() * 200 + 50;
+            const heartBurstX = Math.cos(heartAngle) * heartDistance;
+            const heartBurstY = Math.sin(heartAngle) * heartDistance - Math.random() * 100; // Bias upward
+            heart.style.setProperty('--heartBurstX', `${heartBurstX}px`);
+            heart.style.setProperty('--heartBurstY', `${heartBurstY}px`);
+            
+            // Add a floating animation
+            heart.style.animation = 'scatterHeart 2s ease-out forwards';
+            
+            document.body.appendChild(heart);
+            setTimeout(() => heart.remove(), 1500);
+        }
+    }
+}
+
+
+    function showSillyPopup(message) {
+        popupMessage.textContent = message;
+        sillyPopup.style.display = 'block';
+        setTimeout(() => sillyPopup.style.display = 'none', 3000);
+    }
+
+    function hidePopup() {
+        sillyPopup.style.display = 'none';
+    }
+
+    function assembleRose() {
+    roseAssembly.style.display = 'block';
+    const petals = 30; // Reduced from 30 for performance
+    const colors = ['#ff1493', '#ff69b4', '#ffb6c1', '#ff6347', '#dc143c', '#ff4500', '#ff0000'];
+    
+    const containerWidth = roseAssembly.offsetWidth;
+    const containerHeight = roseAssembly.offsetHeight;
+    const centerX = containerWidth / 2;
+    const centerY = containerHeight / 2;
+    
+    for (let i = 0; i < petals; i++) {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        petal.style.background = `linear-gradient(45deg, ${colors[i % colors.length]}, ${colors[(i + 1) % colors.length]})`;
+        petal.style.boxShadow = '0 0 15px rgba(255, 20, 147, 0.7)';
+        
+        const goldenAngle = 137.5 * (Math.PI / 180);
+        const angle = i * goldenAngle;
+        const layer = Math.floor(i / 8);
+        const distance = 40 + layer * 40;
+        
+        const startDistance = distance + 200;
+        const startX = centerX + Math.cos(angle) * startDistance;
+        const startY = centerY + Math.sin(angle) * startDistance;
+        
+        const midDistance = distance + 50;
+        const midX = centerX + Math.cos(angle) * midDistance;
+        const midY = centerY + Math.sin(angle) * midDistance;
+        
+        const endX = centerX + Math.cos(angle) * distance;
+        const endY = centerY + Math.sin(angle) * distance;
+        
+        petal.style.setProperty('--startX', `${startX}px`);
+        petal.style.setProperty('--startY', `${startY}px`);
+        petal.style.setProperty('--startRot', `${angle}rad`);
+        petal.style.setProperty('--midX', `${midX}px`);
+        petal.style.setProperty('--midY', `${midY}px`);
+        petal.style.setProperty('--midRot', `${angle}rad`);
+        petal.style.setProperty('--endX', `${endX}px`);
+        petal.style.setProperty('--endY', `${endY}px`);
+        petal.style.setProperty('--endRot', `${angle}rad`);
+        
+        petal.style.animationDelay = `${i * 0.03}s`; // Slightly slower stagger for smoother assembly
+        petal.style.animationDuration = '3s'; // Shorter for snappier feel
+        
+        roseAssembly.appendChild(petal);
+    }
+    
+    setTimeout(() => {
+        const petals = roseAssembly.querySelectorAll('.petal');
+        setTimeout(() => {
+            petals.forEach(petal => {
+                petal.style.animation = 'pulsatePetal 3s ease-out forwards'; // Longer pulsation to build slowly
+            });
+            
+            // Add this right after the pulsation trigger (after petals.forEach) but before the explosion setTimeout
+            setTimeout(() => {
+                const numHearts = 20; // Number of hearts (adjust as needed)
+                for (let i = 0; i < numHearts; i++) {
+                    const heart = document.createElement('div');
+                    heart.className = 'floating-heart';
+                    heart.textContent = '💖'; // Heart emoji
+                    heart.style.left = `${Math.random() * window.innerWidth}px`; // Random horizontal position across the screen
+                    heart.style.top = `${window.innerHeight}px`; // Start from bottom of screen
+                    heart.style.fontSize = `${Math.random() * 3.5 + 2}rem`; // Random size: 2-5.5rem for more impact
+                    heart.style.animationDelay = `${Math.random() * 0.5}s`; // Stagger the start for natural feel
+                    document.body.appendChild(heart);
+
+                    // Add this right after the hearts burst setTimeout
+                    setTimeout(() => {
+                        const message = "Happy Valentines!💕"; // Customize the message if desired
+                        const messageDiv = document.createElement('div');
+                        messageDiv.className = 'love-message';
+                        messageDiv.style.left = `${window.innerWidth / 2}px`;
+                        messageDiv.style.top = `${window.innerHeight / 2}px`;
+                        document.body.appendChild(messageDiv);
+                        
+                        let index = 0;
+                        const typeInterval = setInterval(() => {
+                            messageDiv.textContent = message.slice(0, index + 1);
+                            index++;
+                            if (index === message.length) {
+                                clearInterval(typeInterval);
+
+                                // Add this right after the hearts burst setTimeout might be wrong
+                                setTimeout(() => {
+                                    const numSparkles = 30; // Number of sparkles (adjust for density)
+                                    for (let i = 0; i < numSparkles; i++) {
+                                        const sparkle = document.createElement('div');
+                                        sparkle.className = 'sparkle';
+                                        sparkle.textContent = '✨'; // Sparkle emoji
+                                        sparkle.style.left = `${Math.random() * window.innerWidth}px`; // Random horizontal position
+                                        sparkle.style.top = `${Math.random() * window.innerHeight}px`; // Random vertical position
+                                        sparkle.style.animationDelay = `${Math.random() * 2}s`; // Stagger start times
+                                        document.body.appendChild(sparkle);
+                                        setTimeout(() => sparkle.remove(), 4000); // Remove after animation
+                                    }
+                                }, 0); // No delay—trigger immediately after hearts burst
+
+                                // Add this right after the message removal setTimeout
+                                setTimeout(() => {
+                                    const numConfetti = 50; // Number of heart confetti (adjust for density)
+                                    for (let i = 0; i < numConfetti; i++) {
+                                        const confetto = document.createElement('div');
+                                        confetto.className = 'heart-confetti';
+                                        confetto.textContent = '💖'; // Heart emoji
+                                        confetto.style.left = `${Math.random() * window.innerWidth}px`; // Random horizontal position
+                                        confetto.style.animationDelay = `${Math.random() * 3}s`; // Stagger start times for natural fall
+                                        document.body.appendChild(confetto);
+                                        setTimeout(() => confetto.remove(), 5000); // Remove after animation
+                                    }
+                                }, 500); // Delay 0.5s after message for sequencing
+
+                                setTimeout(() => messageDiv.remove(), 2000); // Fade out after typing completes
+                            }
+                        }, 150); // Typing speed (ms per letter; adjust for faster/slower)
+                    }, 1000); // Delay 1s after hearts burst for smooth sequencing
+
+                    
+
+                    setTimeout(() => heart.remove(), 4000); // Remove after animation to avoid clutter (increased to 4s for longer float)
+                }
+            }, 3300); // No delay—trigger immediately after pulsation ends
+            
+            // Trigger explosion immediately after pulsation ends (no gap)
+            setTimeout(() => {
+                petals.forEach(petal => {
+                    const rect = petal.getBoundingClientRect();
+                    const petalCenterX = rect.left + rect.width / 2 - roseAssembly.getBoundingClientRect().left;
+                    const petalCenterY = rect.top + rect.height / 2 - roseAssembly.getBoundingClientRect().top;
+                    
+                    const numPieces = 3 + Math.floor(Math.random() * 3); // Reduced to 3-5 for performance
+                    for (let j = 0; j < numPieces; j++) {
+                        const piece = document.createElement('div');
+                        piece.className = 'petal-piece';
+                        piece.style.left = `${petalCenterX}px`;
+                        piece.style.top = `${petalCenterY}px`;
+                        piece.style.background = petal.style.background;
+                        
+                        const burstAngle = (j / numPieces) * 2 * Math.PI + Math.random() * 1.5;
+                        const burstDistance = Math.random() * 250 + 100; // Slightly reduced for performance
+                        const burstX = Math.cos(burstAngle) * burstDistance;
+                        const burstY = Math.sin(burstAngle) * burstDistance;
+                        const burstRot = Math.random() * 360 - 180; // Reduced range
+                        
+                        piece.style.setProperty('--burstX', `${burstX}px`);
+                        piece.style.setProperty('--burstY', `${burstY}px`);
+                        piece.style.setProperty('--burstRot', `${burstRot}deg`);
+                        
+                        piece.style.animationDelay = '0s';
+                        piece.style.animationDuration = '1.5s'; // Slightly longer for smoother scatter
+                        
+                        roseAssembly.appendChild(piece);
+                    }
+                    petal.style.animation = 'popPetal 0.3s ease-out forwards'; // Quick pop
+                    setTimeout(() => petal.remove(), 300);
+                });
+                
+                setTimeout(() => {
+                    roseAssembly.style.display = 'none';
+                    while (roseAssembly.firstChild) {
+                        roseAssembly.removeChild(roseAssembly.firstChild);
+                    }
+                    // document.querySelector('h1').style.display = 'block';
+                }, 2000); // Longer cleanup for pieces to finish
+            }, 3000); // Matches pulsation duration
+        }, 500); // Brief pause after assembly
+    }, 2000); // Matches assembly duration
+}
+
+
+    clickMeButton.addEventListener('click', (e) => {
+    
+    createFireworkBurst(e.clientX, e.clientY, 50, ['#ff1493', '#ff69b4', '#ffd700', '#ff6347', '#32cd32', '#ff0000']);
+    clickMeButton.style.display = 'none';
+    
+    // Show envelope first
+    envelope.style.display = 'block';
+    
+    // After envelope animation (3s total), hide envelope and start rose assembly
+    setTimeout(() => {
+        envelope.style.display = 'none';
+        assembleRose();
+        
+        // Start a gentle heart burst immediately after the flower pops (when explosion starts, ~3s after assembleRose)
+        setTimeout(() => {
+                 // Create 20 small hearts that appear and fade out
+        },5000); // Matches the explosion trigger time
+    }, 3000);
+});
+
+
+    document.querySelectorAll('.flower').forEach(flower => {
+        flower.addEventListener('click', () => {
+            showSillyPopup("Happy Valentine's Day!🌹💕");
+        });
+    });
+
+    // Add this after your existing variable declarations
+function stabilizeEnvelope() {
+    const envelope = document.getElementById('envelope');
+    if (window.innerWidth <= 768) {  // Only on mobile/tablet
+        const updatePosition = () => {
+            const vh = window.innerHeight * 0.01;
+            const vw = window.innerWidth * 0.01;
+            envelope.style.top = `${50 * vh}px`;
+            envelope.style.left = `${50 * vw}px`;
+        };
+        window.addEventListener('resize', updatePosition);
+        window.addEventListener('orientationchange', updatePosition);
+        updatePosition();  // Initial call
+    }
+}
+stabilizeEnvelope();  // Call on page load
+</script>
+</body>
+</html>
